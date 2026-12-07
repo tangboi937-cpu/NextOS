@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- NextOS signature blue. These seed Android 16's Material You tonal palette. -->
-    <color name="system_accent1_500">#0755E9</color>
-    <color name="system_accent2_500">#3985FF</color>
-    <color name="system_accent3_500">#A9C9FF</color>
-</resources>
