@@ -1,106 +1,93 @@
 English | [한국어](README.ko.md)
 
-# lineage_gsi — LineageOS 23.2 GSI
+# NextOS 1.0 — Android 16 GSI
 
-Unofficial LineageOS 23.2 (Android 16 QPR2) Generic System Image for arm64 A/B
-Treble devices.
+NextOS 1.0 is a custom Android 16 QPR2 Generic System Image for arm64 A/B
+Treble devices, based on the LineageOS 23.2 and TrebleDroid build tree.
 
-This continues [MisterZtr/LineageOS_gsi](https://github.com/MisterZtr/LineageOS_gsi),
-which has had no updates since 2026-05-24. The patch set is the same, plus:
+This repository preserves the upstream build system and patch set while
+developing NextOS-specific branding, product configuration, and device
+compatibility work. NextOS is an independent project; it is not an official
+LineageOS release.
 
-- **Face unlock restored.** The FaceSense stack (`co.aospa.sense`) was dropped
-  upstream when 23.2 was rebased onto the RestlessOS patch set. It is a software,
-  front-camera face unlock, so it needs no face HAL from the vendor.
-- **Adaptive brightness works without a vendor curve.** framework-res now
-  ships a default lux → backlight curve. Devices whose vendor overlay already
-  defines one keep using their own.
-- **Fresh LineageOS 23.2 sources.** Each release is synced against current
-  LineageOS, so it carries newer security patches than the last upstream build.
+## NextOS product direction
 
-## Download
+- Android 16, arm64 A/B GSI.
+- Planned GApps build using MindTheGapps.
+- Signature blue palette: primary `#0755E9`, accent `#3985FF`, soft blue `#A9C9FF`.
+- Original NextOS interface and branding.
+- All system sounds must be original creations; do not copy or extract sounds
+  from MIUI, Xiaomi, Samsung, Pixel, or other operating systems.
+- Initial device target: Samsung Galaxy A33 5G (SM-A336E). Device compatibility
+  is not yet verified.
 
-Get the image from [Releases](https://github.com/kkhunter2/lineage_gsi/releases).
+See [NEXTOS.md](NEXTOS.md) for product requirements and release gates.
+
+## Build source and variants
+
+The inherited build variant `arm64_bgN4` means arm64, MindTheGapps, ext4,
+userdebug. The underlying Android build product remains named
+`lineage_arm64_bgN4` internally because it is supplied by the upstream
+LineageOS/TrebleDroid build tree. NextOS release artifacts are named
+`nextos-1.0-<date>-UNOFFICIAL-arm64_<variant>.img.xz`.
 
 | Variant | Meaning |
 |---|---|
-| `arm64_bgN4` | arm64, GApps (MindTheGapps), ext4, userdebug |
+| `bgN4` | arm64, GApps (MindTheGapps), ext4, userdebug |
+| `bvN4` | arm64, vanilla, ext4, userdebug |
+| `bgNE` | arm64, GApps (MindTheGapps), erofs, userdebug |
+| `bvNE` | arm64, vanilla, erofs, userdebug |
 
-Each release also ships a `.sha256` and `manifest-snapshot.xml`, which pins
-every project revision used for that build.
+## Download
 
-## Install
+Get NextOS builds from this repository's [Releases](https://github.com/tangboi937-cpu/NextOS/releases).
+A release should only be published after the image passes the inspection and
+device-testing gates documented in NEXTOS.md.
 
-1. Decompress: `xz -d lineage-23.2-*-arm64_bgN4.img.xz`
-2. Reboot to fastbootd (`adb reboot fastboot`) and flash:
-   ```
-   fastboot flash system lineage-23.2-*-arm64_bgN4.img
-   fastboot reboot
-   ```
-   Coming from another LineageOS 23.x GSI, a dirty flash (no wipe) works.
-   From anything else, wipe data (`fastboot -w`).
-3. Or try it without touching `system` using [DSU Sideloader](https://github.com/VegaBobo/DSU-Sideloader).
+## Install / test
 
-Builds are signed with test keys. Use at your own risk; how well a GSI runs
-depends on how closely the vendor followed Treble.
+The upstream GSI supports fastbootd and DSU workflows. **Do not assume the
+generic install instructions are safe for every device.** Confirm the exact
+device, partition layout, bootloader state, and vendor compatibility first.
+For initial Galaxy A33 testing, prefer a reversible DSU test where supported;
+do not overwrite the working system as the first test.
 
-### Tested devices
-
-- Lenovo Legion Y700 2022 (TB-9707F, SD870, WiFi-only). Device support is
-  built in, so no Magisk modules are needed:
-  - starts at 120 Hz (AOSP otherwise caps this panel at 60 Hz),
-  - 3.5 mm headset detection through the jack's input device,
-  - telephony features and UI removed, which stops `com.android.phone`
-    from looping on a modem that isn't there,
-  - cover wake/sleep from the hall sensor (TrebleApp, which matches the
-    stock `TB-9707F_PRC` vendor fingerprint).
-
-  v2026.10.16 was booted on it via DSU on 2026-10-19. Face unlock, adaptive
-  brightness, 120 Hz, Wi-Fi, Bluetooth, both cameras, speakers, vibration and
-  double-tap to wake work. Headphones, the cover, the pen, DisplayPort and
-  microSD have not been tried yet.
-- Samsung Galaxy A04 (SM-A045F): a user booted a build of this patch set via DSU.
+Builds inherited from this source are signed with test keys. Use at your own
+risk. GSI behavior depends on the device's Treble vendor implementation.
 
 ## Build
+
+The build tree is based on the LineageOS 23.2 manifest and the local manifest
+in `manifest/lineage_gsi.xml`.
 
 ```bash
 mkdir los23.2 && cd los23.2
 repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs
 mkdir -p .repo/local_manifests
 curl -o .repo/local_manifests/lineage_gsi.xml \
-    https://raw.githubusercontent.com/kkhunter2/lineage_gsi/lineage-23.2/manifest/lineage_gsi.xml
+    https://raw.githubusercontent.com/tangboi937-cpu/NextOS/nextos-1.0/manifest/lineage_gsi.xml
 repo sync -c --force-sync --optimized-fetch --no-tags --no-clone-bundle --prune -j8
 
-lineage_gsi/scripts/build.sh            # applies patches, builds treble_app and bgN4
-lineage_gsi/scripts/build.sh --sync     # later: re-sync and rebuild from scratch
-lineage_gsi/scripts/build.sh --reset    # re-apply patches after changing them, no full sync
+lineage_gsi/scripts/build.sh
 ```
 
-`build.sh` also accepts `bvN4`, `bgNE` and `bvNE`. Output goes to
-`release/<date>/`. `apply-patches.sh` exits non-zero if any patch fails to
-apply, so a build never silently goes out without a patch.
+The script applies the inherited patches, builds the Treble app and selected
+GSI variant, and writes compressed images, checksums, and a pinned manifest
+snapshot under `release/<date>/`. It accepts `--sync`, `--reset`, and the
+variants listed above. The default variant is `bgN4`.
 
-treble_app needs JDK 17 (`JAVA17=/path/to/jdk17` if it isn't at the Ubuntu
-default). Install ccache for faster rebuilds.
+The source project documents testing on Lenovo Legion Y700 2022 and Samsung
+Galaxy A04 (SM-A045F). Those reports do **not** establish compatibility with
+the Samsung Galaxy A33 5G (SM-A336E).
 
-`scripts/inspect-image.sh` checks a finished build offline (patch results
-inside system.img, checksums, the release metadata). Before publishing,
-`scripts/dsu-test.sh install <img.xz>` boots a build on a
-connected device through DSU without touching its installed system, and
-`scripts/dsu-test.sh check` then verifies face unlock and adaptive brightness.
-`scripts/release.sh --draft` uploads a release without publishing it;
-`scripts/release.sh --publish <tag>` publishes it once the build checks out.
+## Credits and upstream
 
-## Credits
+NextOS builds on work from the LineageOS Team, TrebleDroid, the maintainers
+of the inherited `lineage_gsi` patch set, MindTheGapps, and the contributors
+listed in the upstream project history. Their licenses, notices, and
+attributions must be preserved.
 
-- [MisterZtr](https://github.com/MisterZtr) — the LineageOS_gsi patch set this is built on
-- [LineageOS Team](https://github.com/LineageOS)
-- [Phhusson](https://github.com/phhusson) and [TrebleDroid](https://github.com/TrebleDroid)
-- [cawilliamson](https://github.com/cawilliamson) — RestlessOS patch set
-- [Evolution-X](https://github.com/Evolution-X) — packages_apps_FaceUnlock
-- [AOSPA](https://github.com/AOSPA) — ParanoidSense
+- [LineageOS](https://github.com/LineageOS)
+- [TrebleDroid](https://github.com/TrebleDroid)
 - [MindTheGapps](https://gitlab.com/MindTheGapps)
-- [AndyYan](https://github.com/AndyCGYan), [Ponces](https://github.com/ponces),
-  [Peter Cai](https://github.com/PeterCxy), [Iceows](https://github.com/Iceows),
-  [ChonDoit](https://github.com/ChonDoit), [Nazim N](https://github.com/naz664),
-  [Ahnet](https://github.com/ahnet-69), [mytja](https://github.com/mytja),
-  [Doze-off](https://github.com/Doze-off)
+- [Inherited GSI project](https://github.com/kkhunter2/lineage_gsi)
