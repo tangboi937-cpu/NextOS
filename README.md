@@ -21,7 +21,7 @@ LineageOS release.
 - Initial device target: Samsung Galaxy A33 5G (SM-A336E). Device compatibility
   is not yet verified.
 
-See [NEXTOS.md](NEXTOS.md) for product requirements and release gates.
+See [NEXTOS.md](NEXTOS.md) for product requirements and release gates. Initial blue framework overlay sources are in [nextos/overlay](nextos/overlay/README.md); product integration is still pending.
 
 ## Build source and variants
 
