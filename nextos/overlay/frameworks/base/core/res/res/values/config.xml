@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep wallpaper-based Monet available; this is the NextOS default theme seed. -->
+    <string-array name="theming_defaults" translatable="false">
+        <item>*|TONAL_SPOT|#0755E9</item>
+    </string-array>
+</resources>
