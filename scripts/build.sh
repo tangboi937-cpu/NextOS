@@ -1,17 +1,21 @@
 #!/bin/bash
 #
-# Build a LineageOS 23.2 GSI with the lineage_gsi patch set.
+# Build the NextOS 1.0 GSI using the inherited LineageOS 23.2 / TrebleDroid
+# build tree and patch set.
 #
-# Expects this repo at <tree>/lineage_gsi (as placed by manifest/lineage_gsi.xml).
+# Expects this repo at <tree>/lineage_gsi (as placed by the local manifest).
 #
 # Usage: lineage_gsi/scripts/build.sh [--sync|--reset] [variant ...]
 #   --sync     discard applied patches, repo sync, re-apply patches
 #   --reset    discard applied patches and re-apply them without a network sync
-#              (only lineage_gsi itself is fetched, to pick up patch changes)
 #   variant    bgN4 (default), bvN4, bgNE, bvNE
 #
-# Output: <tree>/release/<date>/ with the compressed image, its sha256 and a
-# pinned manifest snapshot.
+# Output: <tree>/release/<date>/ with the compressed NextOS image, its sha256
+# and a pinned manifest snapshot.
+#
+# NOTE: The internal Android TARGET_PRODUCT remains lineage_arm64_<variant>;
+# it is defined by the inherited upstream build tree. Only the release artifact
+# is renamed to NextOS here.
 
 set -euo pipefail
 
@@ -49,7 +53,7 @@ if [ "$sync" -eq 1 ] || [ "$reset" -eq 1 ]; then
 fi
 
 if [ ! -f "$marker" ]; then
-    echo "### Applying patches"
+    echo "### Applying inherited LineageOS GSI patches"
     bash lineage_gsi/patches/apply-patches.sh .
     git -C lineage_gsi rev-parse HEAD > "$marker"
 else
@@ -73,13 +77,12 @@ source build/envsetup.sh
 set -u
 
 for variant in "${variants[@]}"; do
-    echo "### Building lineage_arm64_$variant"
-    # breakfast/lunch mis-parse this product name, so set the target directly.
+    echo "### Building inherited target lineage_arm64_$variant for NextOS"
     export TARGET_PRODUCT="lineage_arm64_$variant" TARGET_RELEASE="$RELEASE_CONFIG" TARGET_BUILD_VARIANT=userdebug
     m -j"$JOBS" systemimage
 
     img="$(ls -t out/target/product/*/system.img | head -1)"
-    name="lineage-23.2-$date_tag-UNOFFICIAL-arm64_$variant.img"
+    name="nextos-1.0-$date_tag-UNOFFICIAL-arm64_$variant.img"
     echo "### Compressing $img -> $outdir/$name.xz"
     xz -T0 -c "$img" > "$outdir/$name.xz"
     (cd "$outdir" && sha256sum "$name.xz" > "$name.xz.sha256")
