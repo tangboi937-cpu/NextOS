@@ -8,7 +8,6 @@ Subject: [PATCH] device_phh_treble: include NextOS framework resource overlay
  1 file changed, 1 insertion(+)
 
 diff --git a/base.mk b/base.mk
-index 0000000..0000000 100644
 --- a/base.mk
 +++ b/base.mk
 @@ -1,1 +1,2 @@
