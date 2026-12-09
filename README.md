@@ -142,3 +142,26 @@ partition layout, and supported GSI type before attempting any installation.
 The existing LineageOS 23.2 source-build workflow remains unchanged; this
 base-image preparation step does not yet merge the two build systems or apply
 NextOS branding.
+
+
+## NextOS customization (initial)
+
+The first customization source package is in `customization/`. It adds a
+blue Android framework accent overlay and a product package makefile.
+
+To stage it into an Android source tree:
+
+```bash
+bash scripts/install-nextos-customization.sh /path/to/android/source
+```
+
+Then add the following to the NextOS product makefile:
+
+```make
+$(call inherit-product, vendor/nextos/nextos.mk)
+```
+
+This is source-level customization, not a patch to the downloaded prebuilt
+`system.img`. Build the Android source tree and verify the overlay resource
+names/overlayability on the chosen Android branch before using the resulting
+image. See [customization/README.md](customization/README.md).
