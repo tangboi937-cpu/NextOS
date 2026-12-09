@@ -1,0 +1,95 @@
+name: NextOS overlay validation
+
+on:
+  push:
+    branches:
+      - lineage-23.2
+    paths:
+      - "customization/overlay/**"
+      - "product/nextos/**"
+      - "scripts/install-nextos-customization.sh"
+      - ".github/workflows/nextos-overlay-validation.yml"
+  pull_request:
+    branches:
+      - lineage-23.2
+    paths:
+      - "customization/overlay/**"
+      - "product/nextos/**"
+      - "scripts/install-nextos-customization.sh"
+      - ".github/workflows/nextos-overlay-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-overlay:
+    name: Validate NextOS overlay sources
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate XML, resources, and build declarations
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path(".")
+          manifest_path = root / "customization/overlay/NextOSFrameworkOverlay/AndroidManifest.xml"
+          colors_path = root / "customization/overlay/NextOSFrameworkOverlay/res/values/colors.xml"
+          bp_path = root / "customization/overlay/NextOSFrameworkOverlay/Android.bp"
+          mk_path = root / "product/nextos/nextos.mk"
+
+          for path in (manifest_path, colors_path, bp_path, mk_path):
+              if not path.is_file():
+                  raise SystemExit(f"Missing required file: {path}")
+
+          manifest = ET.parse(manifest_path).getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          overlay = manifest.find("overlay")
+          if manifest.tag != "manifest" or overlay is None:
+              raise SystemExit("Manifest must contain a top-level <overlay> element.")
+          if overlay.get(android + "targetPackage") != "android":
+              raise SystemExit("Overlay targetPackage must be android.")
+          if overlay.get(android + "isStatic") != "true":
+              raise SystemExit("Expected android:isStatic=\"true\".")
+
+          resources = ET.parse(colors_path).getroot()
+          if resources.tag != "resources":
+              raise SystemExit("colors.xml must have a <resources> root.")
+          colors = resources.findall("color")
+          if not colors:
+              raise SystemExit("No color resources found.")
+          names = [item.get("name") for item in colors]
+          if any(not name for name in names) or len(names) != len(set(names)):
+              raise SystemExit("Color resource names must be present and unique.")
+          for item in colors:
+              value = (item.text or "").strip()
+              if not re.fullmatch(r"#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?", value):
+                  raise SystemExit(f"Invalid color value for {item.get('name')}: {value}")
+
+          bp = bp_path.read_text()
+          for token in ('runtime_resource_overlay', 'name: "NextOSFrameworkOverlay"',
+                        'manifest: "AndroidManifest.xml"', 'resource_dirs: ["res"]'):
+              if token not in bp:
+                  raise SystemExit(f"Android.bp is missing expected declaration: {token}")
+
+          mk = mk_path.read_text()
+          if "NextOSFrameworkOverlay" not in mk:
+              raise SystemExit("Product makefile does not include NextOSFrameworkOverlay.")
+
+          print(f"PASS: XML parsed; manifest target is android; {len(colors)} unique color resources validated.")
+          print("PASS: Android.bp and product package declaration contain expected entries.")
+          PY
+
+      - name: Check installer shell syntax
+        run: bash -n scripts/install-nextos-customization.sh
+
+      - name: Report validation scope
+        run: |
+          echo "Static source validation passed."
+          echo "This workflow does not run Soong/aapt2 and is not an Android ROM or overlay compilation."
