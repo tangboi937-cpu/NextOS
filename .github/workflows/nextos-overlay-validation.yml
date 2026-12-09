@@ -17,6 +17,7 @@ on:
       - "customization/overlay/**"
       - "product/nextos/**"
       - "scripts/install-nextos-customization.sh"
+      - "scripts/package-nextos-oneos.sh"
       - ".github/workflows/nextos-overlay-validation.yml"
   workflow_dispatch:
 
