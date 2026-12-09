@@ -104,3 +104,41 @@ connected device through DSU without touching its installed system, and
   [ChonDoit](https://github.com/ChonDoit), [Nazim N](https://github.com/naz664),
   [Ahnet](https://github.com/ahnet-69), [mytja](https://github.com/mytja),
   [Doze-off](https://github.com/Doze-off)
+
+
+## NextOS Android 16 base (Treble AOSP)
+
+NextOS includes a pinned base-image fetcher for the ARM64 A/B GApps build
+from [Ponces Treble AOSP](https://github.com/ponces/treble_aosp), release
+[v2025.06.25](https://github.com/ponces/treble_aosp/releases/tag/v2025.06.25).
+
+This is the upstream Android 16 GSI base, not a finished NextOS release.
+The fetch script verifies the downloaded archive's SHA-256 before extracting
+it, and stores the image and source metadata under `base/treble-aosp-android16/`.
+
+### Prepare the base image
+
+On Termux:
+```bash
+pkg update
+pkg install curl coreutils xz-utils
+bash scripts/fetch-treble-aosp-base.sh
+```
+
+On Debian/Ubuntu:
+```bash
+sudo apt install curl coreutils xz-utils
+bash scripts/fetch-treble-aosp-base.sh
+```
+
+The output is `base/treble-aosp-android16/system.img`. The original compressed
+archive and `BASE-INFO.txt` are kept alongside it. The archive is about
+1.53 GB, so allow sufficient free storage for both the download and extracted
+image.
+
+**Important:** This base is ARM64 A/B. CPU architecture alone does not prove
+device compatibility. Check the device's Treble status, vendor/VNDK level,
+partition layout, and supported GSI type before attempting any installation.
+The existing LineageOS 23.2 source-build workflow remains unchanged; this
+base-image preparation step does not yet merge the two build systems or apply
+NextOS branding.
