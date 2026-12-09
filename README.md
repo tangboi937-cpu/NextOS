@@ -165,3 +165,16 @@ This is source-level customization, not a patch to the downloaded prebuilt
 `system.img`. Build the Android source tree and verify the overlay resource
 names/overlayability on the chosen Android branch before using the resulting
 image. See [customization/README.md](customization/README.md).
+
+## OneOS Android 16 guest packaging
+
+NextOS now has a package-preparation script for a finished Android 16 ARM64
+image: `scripts/package-nextos-oneos.sh`. It checks the image's SDK and ABI,
+then produces a gzip payload, measured SHA-256/size metadata, and a checksum
+file. See [oneos/README.md](oneos/README.md) for the integration requirements.
+
+**This does not yet create a selectable OneOS guest.** The repository still
+needs a completed NextOS Android 16 build; the existing Treble AOSP image is
+only a base. OneOS also needs its own image registration, package/overlay set,
+device profile and successful runtime tests. No upstream OneOS files have
+been changed.
