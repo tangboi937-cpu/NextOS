@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NextOS signature blue tonal palette. -->
+    <color name="system_accent1_0">#000000</color>
+    <color name="system_accent1_10">#001A41</color>
+    <color name="system_accent1_50">#0D6EFD</color>
+    <color name="system_accent1_100">#D6E2FF</color>
+    <color name="system_accent1_200">#ADC6FF</color>
+    <color name="system_accent1_300">#82AAFF</color>
+    <color name="system_accent1_400">#578EFF</color>
+    <color name="system_accent1_500">#3478F6</color>
+    <color name="system_accent1_600">#245FDB</color>
+    <color name="system_accent1_700">#1746B5</color>
+    <color name="system_accent1_800">#0C2F8F</color>
+    <color name="system_accent1_900">#041A69</color>
+    <color name="system_accent1_1000">#000000</color>
+</resources>
