@@ -9,9 +9,9 @@
 #
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE="\${1:-$ROOT/base/treble-aosp-android16/system.img}"
-OUT_DIR="\${2:-$ROOT/dist/oneos-nextos-android16}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+IMAGE="${1:-$ROOT/base/treble-aosp-android16/system.img}"
+OUT_DIR="${2:-$ROOT/dist/oneos-nextos-android16}"
 GZ_NAME="NextOS_Android16_ARM64.img.gz"
 
 for tool in gzip sha256sum stat debugfs python3; do
@@ -44,11 +44,11 @@ ABI_LIST="$(get_prop ro.product.cpu.abilist)"
 ABI="$(get_prop ro.product.cpu.abi)"
 
 [[ "$SDK" == "36" ]] || {
-    echo "Expected Android 16 / SDK 36; image reports SDK '\${SDK:-missing}'." >&2
+    echo "Expected Android 16 / SDK 36; image reports SDK '${SDK:-missing}'." >&2
     exit 1
 }
 [[ "$ABI_LIST" == *"arm64-v8a"* || "$ABI" == "arm64-v8a" ]] || {
-    echo "Expected ARM64 image; build properties report ABI '\${ABI_LIST:-\${ABI:-missing}}'." >&2
+    echo "Expected ARM64 image; build properties report ABI '${ABI_LIST:-${ABI:-missing}}'." >&2
     exit 1
 }
 [[ -n "$BUILD_ID" && -n "$FINGERPRINT" ]] || {
