@@ -14,17 +14,30 @@ resource package.
 
 ## Include in an Android source build
 
-Include `product/nextos/nextos.mk` from the NextOS product makefile, for example:
+The installer stages the package under `vendor/nextos/`. Include the staged
+makefile from the NextOS product makefile:
 
 ```make
-$(call inherit-product, product/nextos/nextos.mk)
+$(call inherit-product, vendor/nextos/nextos.mk)
 ```
+
+The installer copies the overlay sources to
+`vendor/nextos/overlay/NextOSFrameworkOverlay/` and the product makefile to
+`vendor/nextos/nextos.mk`.
 
 Ensure the overlay directory is visible to the build system's product
 configuration and that the target Android branch exposes the referenced
 framework overlay resources as overlayable. Overlay resource names and
 overlayability can differ between Android branches, so verify the build output
 before treating this as a completed system image.
+
+## Validation status
+
+The repository contents and install paths have been reviewed, but this overlay
+has not yet been compiled against the selected Android 16 source tree or
+boot-tested on a device. A successful XML/static check alone does not prove
+that the target framework accepts every resource or that the overlay activates
+at runtime.
 
 ## Current scope
 
